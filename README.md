@@ -6,6 +6,12 @@ App para Linux que baixa legendas em português do Brasil, acerta o tempo delas 
 
 *Tela com dados de exemplo.*
 
+## Por que existe
+
+Quando comecei a ver série, *Diários de um Vampiro* saía e eu corria atrás da legenda. Achar uma que servisse, acertar o tempo e conferir tudo era por minha conta, na mão. Muita gente da comunidade me ajudou nessa época.
+
+O Legendário é o jeito que encontrei de retribuir. É gratuito, de código aberto, e vai continuar assim.
+
 ## O que faz
 
 - Lê uma pasta de séries ou filmes e mostra quais vídeos estão sem legenda.
@@ -70,3 +76,15 @@ LEGENDARIO_PASTA=/caminho/dos/videos cargo test --manifest-path src-tauri/Cargo.
 - Só MKV e WebM têm as faixas lidas. MP4 e AVI usam o áudio.
 - HDR só aparece quando o arquivo o declara no cabeçalho do MKV.
 - Um vídeo com corte diferente do da legenda pode ficar certo só em parte. A régua mostra onde.
+
+## Quem faz as legendas
+
+As legendas são feitas por tradutores e equipes de fãs, muitas vezes de graça. O app só muda o tempo das falas e mantém os créditos que vierem no arquivo. Se puder, agradeça a quem traduziu.
+
+## Situação
+
+Versão inicial, só para Linux e só em português. Achou um problema? Abra uma issue dizendo o que aconteceu e o formato do vídeo. Não anexe vídeos nem legendas.
+
+## Licença
+
+[GPL-3.0](LICENSE). Você pode usar, estudar, mudar e distribuir. Quem distribuir uma versão modificada precisa liberar o código dela também.
