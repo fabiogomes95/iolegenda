@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --bg: #121311;
+  --surface: #1a1c19;
+  --surface-raised: #242721;
+  --line: #2e322b;
+  --line-strong: #6f7568;
+  --text: #ecece4;
+  --text-muted: #a9ad9f;
+  /* O amarelo das legendas de cinema. */
+  --accent: #f0da4c;
+  --accent-hover: #f7e676;
+  --on-accent: #191704;
+  --ok: #93c9a1;
+  --warning: #eeb366;
+  --danger: #f2948a;
+  --radius: 5px;
+  --font: 'Sofia Sans Semi Condensed Variable', 'Noto Sans', system-ui, sans-serif;
+}

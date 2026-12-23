@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.log
+.env*
+# Legendas e vídeos nunca entram no Git
+*.srt
+*.mkv
+*.mp4

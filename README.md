@@ -1,0 +1,72 @@
+# Legendário
+
+App para Linux que baixa legendas em português do Brasil, acerta o tempo delas e mostra o quanto ficou certo.
+
+![Lista de episódios com a sincronia de cada legenda](docs/tela.png)
+
+*Tela com dados de exemplo.*
+
+## O que faz
+
+- Lê uma pasta de séries ou filmes e mostra quais vídeos estão sem legenda.
+- Baixa e sincroniza vários episódios de uma vez.
+- Sincroniza também a legenda que você já tem, ou um arquivo `.srt` escolhido.
+- Recusa a legenda que não bate com o vídeo, sem gravar nada.
+- Permite ajuste fino de 0,1 em 0,1 segundo e desfaz cada mudança.
+
+A legenda é gravada ao lado do vídeo, como `nome-do-video.pt-BR.srt`, no formato que Jellyfin, VLC e mpv reconhecem. O vídeo nunca é alterado.
+
+## Como a sincronia funciona
+
+Muitos MKV já trazem legendas embutidas, no tempo certo, mesmo que em imagem ou em outro idioma. O Legendário lê só o índice do arquivo, descobre quando cada fala aparece e alinha a legenda baixada a esses tempos. Leva cerca de um décimo de segundo por episódio, sem ler o vídeo inteiro.
+
+Na régua, cada traço é um trecho do vídeo: na linha, está no tempo; acima, adiantado; abaixo, atrasado.
+
+As falas nunca batem todas, porque cada tradução divide as frases de um jeito. De 60% para cima, com diferença pequena, a legenda está no tempo.
+
+Sem legenda embutida, a sincronia é feita pelo áudio, com o `ffsubsync`. Leva minutos e não há como medir o resultado.
+
+## Instalar
+
+Precisa de Rust, Node com `pnpm`, das [dependências do Tauri 2](https://v2.tauri.app/start/prerequisites/) e destes programas:
+
+```sh
+pipx install subliminal
+pipx install ffsubsync   # só para vídeos sem legenda embutida; usa o ffmpeg
+```
+
+Depois:
+
+```sh
+./scripts/instalar.sh
+```
+
+Instala só para o seu usuário e cria o atalho no menu.
+
+## Desenvolver
+
+```sh
+pnpm install
+pnpm app
+```
+
+Antes de cada commit:
+
+```sh
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
+pnpm typecheck && pnpm build
+```
+
+Os testes não usam internet nem vídeos reais. Para medir uma pasta sua, só leitura:
+
+```sh
+LEGENDARIO_PASTA=/caminho/dos/videos cargo test --manifest-path src-tauri/Cargo.toml --test fluxo mede -- --ignored --nocapture
+```
+
+## Limites
+
+- A busca envia o nome do vídeo aos sites de legendas usados pelo `subliminal`.
+- Só MKV e WebM têm as faixas lidas. MP4 e AVI usam o áudio.
+- HDR só aparece quando o arquivo o declara no cabeçalho do MKV.
+- Um vídeo com corte diferente do da legenda pode ficar certo só em parte. A régua mostra onde.
