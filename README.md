@@ -36,12 +36,18 @@ Sem legenda embutida, a sincronia é feita pelo áudio, com o `ffsubsync`. Leva 
 
 ## Instalar
 
-Baixe na [página de versões](https://github.com/fabiogomes95/iolegenda/releases/latest):
+**Arch, CachyOS, Manjaro:** está no [AUR](https://aur.archlinux.org/packages/iolegenda-bin), já com o `subliminal`.
+
+```sh
+yay -S iolegenda-bin   # ou paru -S iolegenda-bin
+```
+
+Nas outras, baixe na [página de versões](https://github.com/fabiogomes95/iolegenda/releases/latest):
 
 - **Ubuntu, Debian, Mint:** o arquivo `.deb`, com `sudo apt install ./iolegenda_*.deb`.
 - **Outras distribuições:** o `.AppImage`. Dê permissão com `chmod +x` e abra.
 
-O app usa estes programas para buscar e sincronizar:
+Fora do AUR, instale também os programas que o app usa para buscar e sincronizar:
 
 ```sh
 pipx install subliminal
