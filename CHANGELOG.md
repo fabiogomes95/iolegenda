@@ -4,6 +4,13 @@ O que mudou em cada versão, da mais nova para a mais antiga. A numeração segu
 
 ## [Não publicado]
 
+### Corrigido
+- Legendas gravadas em UTF-16 (Bloco de Notas do Windows) são lidas, e um byte estragado não troca mais os acentos do arquivo inteiro.
+- Abrir o app de novo traz a janela de volta mesmo minimizada.
+- Um arquivo que some durante a leitura da pasta não esconde os outros vídeos.
+- Se um vídeo falhar de forma inesperada, os outros continuam e os botões não ficam travados.
+- Queda de energia logo depois de gravar não deixa mais a legenda ou o histórico vazios.
+
 ## [0.3.0] - 2026-12-23
 
 O Legendário agora se chama **io.legenda**.

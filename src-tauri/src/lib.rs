@@ -47,7 +47,10 @@ async fn open_folder(app: AppHandle, service: State<'_, App>, folder: PathBuf) -
     let mut episodes = Vec::with_capacity(videos.len());
     // Um por vez: em HD, ler vários arquivos juntos é mais lento.
     for video in videos { episodes.push(service.inspect(&folder, &video).await?); }
-    if let Some(file) = remembered(&app) { std::fs::write(file, folder.to_string_lossy().as_bytes())?; }
+    if let Some(file) = remembered(&app) {
+        // Só serve para reabrir na mesma pasta; falhar aqui não pode esconder os vídeos já lidos.
+        if let Err(error) = std::fs::write(file, folder.to_string_lossy().as_bytes()) { eprintln!("a última pasta não foi lembrada: {error}"); }
+    }
     Ok(episodes)
 }
 
@@ -67,8 +70,10 @@ async fn process(app: AppHandle, service: State<'_, App>, folder: PathBuf, jobs:
             });
         });
     }
-    while let Some(task) = tasks.join_next().await { task?; }
-    Ok(())
+    // Esperar todas: sair na primeira que quebrar interromperia as outras no meio.
+    let mut result = Ok(());
+    while let Some(task) = tasks.join_next().await { if let Err(error) = task { result = Err(error.into()); } }
+    result
 }
 
 #[tauri::command]
@@ -95,7 +100,10 @@ pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") { let _ = window.set_focus(); }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
         }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {

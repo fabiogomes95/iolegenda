@@ -65,7 +65,16 @@ export function useLibrary() {
     if (!folder || jobs.length === 0) return;
     setError(null);
     for (const job of jobs) { requested.current.set(job.path, job.source); mark(job.path, { kind: 'busy', stage: 'waiting' }); }
-    try { await backend.process(folder, jobs); } catch (reason) { setError(String(reason)); }
+    try { await backend.process(folder, jobs); } catch (reason) {
+      const message = String(reason);
+      setError(message);
+      // Quem não terminou ficaria "em andamento" para sempre, com os botões travados.
+      const asked = new Map(jobs.map(job => [job.path, job.source]));
+      setActivity(current => new Map([...current].map(([path, value]): [string, Activity] => {
+        const source = asked.get(path);
+        return source && value.kind === 'busy' ? [path, { kind: 'failed', message, source }] : [path, value];
+      })));
+    }
   }, [folder, mark]);
 
   /** Mudança imediata num vídeo só: ajuste fino ou desfazer. */

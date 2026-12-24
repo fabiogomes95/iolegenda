@@ -6,9 +6,14 @@ use super::error::{Error, Result};
 pub struct Cue { pub start: i64, pub end: i64, pub text: String }
 
 /// Legendas antigas em português vêm em Windows-1252, que aqui basta tratar como Latin-1.
+/// O Bloco de Notas do Windows também grava em UTF-16, que se reconhece pela marca inicial.
 pub fn decode(bytes: &[u8]) -> String {
+    let wide = |unit: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| unit([pair[0], pair[1]])).collect::<Vec<_>>());
+    if bytes.starts_with(&[0xFF, 0xFE]) { return wide(u16::from_le_bytes); }
+    if bytes.starts_with(&[0xFE, 0xFF]) { return wide(u16::from_be_bytes); }
     match std::str::from_utf8(bytes) {
         Ok(text) => text.trim_start_matches('\u{feff}').to_owned(),
+        Err(_) if mostly_utf8(bytes) => String::from_utf8_lossy(bytes).trim_start_matches('\u{feff}').to_owned(),
         Err(_) => bytes.iter().map(|byte| match byte {
             0x85 => '…', 0x91 => '‘', 0x92 => '’', 0x93 => '“', 0x94 => '”', 0x96 => '–', 0x97 => '—',
             other => char::from(*other),
@@ -16,11 +21,18 @@ pub fn decode(bytes: &[u8]) -> String {
     }
 }
 
+/// Um byte perdido num arquivo UTF-8 não pode trocar os acentos de todas as outras falas.
+fn mostly_utf8(bytes: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(bytes);
+    let broken = text.chars().filter(|letter| *letter == '\u{fffd}').count();
+    text.chars().filter(|letter| !letter.is_ascii()).count() > broken * 2
+}
+
 fn timestamp(text: &str) -> Option<i64> {
     let (clock, fraction) = text.trim().split_once([',', '.']).unwrap_or((text.trim(), "0"));
     let mut parts = clock.split(':').map(|part| part.trim().parse::<i64>().ok());
     let (h, m, s) = (parts.next()??, parts.next()??, parts.next()??);
-    let digits: String = fraction.chars().take_while(char::is_ascii_digit).take(3).collect();
+    let digits: String = fraction.trim_start().chars().take_while(char::is_ascii_digit).take(3).collect();
     let milliseconds = format!("{digits:0<3}").parse::<i64>().ok()?;
     Some(((h * 60 + m) * 60 + s) * 1000 + milliseconds)
 }
@@ -83,6 +95,15 @@ mod tests {
 
     #[test]
     fn le_arquivo_antigo_em_latin1() { assert_eq!(decode(b"n\xe3o \x93sei\x94"), "não “sei”"); }
+
+    #[test]
+    fn le_utf16_e_utf8_com_byte_perdido() {
+        let wide: Vec<u8> = "\u{feff}não".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!(decode(&wide), "não");
+        let mut broken = "não, você é são".as_bytes().to_vec();
+        broken.push(0xE3);
+        assert!(decode(&broken).starts_with("não, você é são"));
+    }
 
     #[test]
     fn recusa_o_que_nao_e_legenda() { assert!(parse("<html>404</html>").is_err()); }

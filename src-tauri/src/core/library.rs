@@ -50,8 +50,10 @@ pub struct Episode {
 pub fn videos(root: &Path) -> Result<Vec<PathBuf>> {
     fn walk(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) -> std::io::Result<()> {
         for entry in fs::read_dir(folder)? {
-            let entry = entry?;
-            let (path, kind, name) = (entry.path(), entry.file_type()?, entry.file_name().to_string_lossy().to_lowercase());
+            // Um item que some ou não abre durante a leitura não impede de ver os outros.
+            let Ok(entry) = entry else { continue };
+            let Ok(kind) = entry.file_type() else { continue };
+            let (path, name) = (entry.path(), entry.file_name().to_string_lossy().to_lowercase());
             if name.starts_with('.') { continue; }
             if kind.is_dir() {
                 // Uma subpasta sem permissão não impede de ver o resto.

@@ -39,6 +39,8 @@ fn replace(target: &Path, content: &[u8]) -> Result<()> {
     // Arquivo temporário nasce só do dono; o Jellyfin lê como outro usuário.
     let mode = fs::metadata(target).map_or(0o644, |meta| meta.permissions().mode() & 0o777);
     file.as_file().set_permissions(fs::Permissions::from_mode(mode))?;
+    // Sem isto, uma queda de energia logo depois da troca pode deixar o arquivo vazio.
+    file.as_file().sync_all()?;
     file.persist(target).map_err(|error| error.error)?;
     Ok(())
 }
