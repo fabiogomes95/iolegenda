@@ -22,7 +22,7 @@ jobs:
         name: Dependências
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils xvfb imagemagick
+          sudo apt-get install -qy libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils xvfb x11-utils dbus imagemagick
           rustup toolchain install stable --profile minimal --component clippy
           rustup default stable
           npm install --global pnpm@12.29.0
@@ -61,18 +61,29 @@ jobs:
           sudo apt-get install -qy ./pacotes/*.deb
           cat /usr/share/applications/*egend*.desktop
           chmod +x pacotes/*.AppImage
+          # Uma tela lisa quer dizer que a interface não desenhou.
           open() {
-            xvfb-run -a -s '-screen 0 1280x800x24' bash -c '
+            dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' bash -c '
               "${@:2}" & app=$!
-              sleep 15
-              import -window root "telas/$1.png"
+              for try in $(seq 20); do
+                sleep 2
+                import -window root "telas/$1.png"
+                colors=$(identify -format %k "telas/$1.png")
+                [ "$colors" -gt 50 ] && break
+              done
+              echo "$1: $colors cores depois de $((try * 2)) s"
+              xwininfo -root -tree | grep -i legend || true
               kill -0 $app || { echo "$1 fechou sozinho"; exit 1; }
-              for pid in $(pgrep -x legendario); do tr "\0" "\n" < /proc/$pid/environ | grep -E "^(PYTHON|LD_|APPDIR)" || true; done
               pkill -x legendario
+              [ "$colors" -gt 50 ]
             ' _ "$@"
           }
-          open deb legendario
-          open appimage env APPIMAGE_EXTRACT_AND_RUN=1 ./pacotes/*.AppImage
+          failed=0
+          for mode in NORMAL=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1; do
+            open "deb-${mode%=1}" env "$mode" legendario || failed=1
+          done
+          open appimage env APPIMAGE_EXTRACT_AND_RUN=1 ./pacotes/*.AppImage || failed=1
+          exit $failed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: telas, path: telas, retention-days: 7 }
