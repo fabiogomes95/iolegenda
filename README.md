@@ -36,14 +36,21 @@ Sem legenda embutida, a sincronia é feita pelo áudio, com o `ffsubsync`. Leva 
 
 ## Instalar
 
-Precisa de Rust, Node com `pnpm`, das [dependências do Tauri 2](https://v2.tauri.app/start/prerequisites/) e destes programas:
+Baixe na [página de versões](https://github.com/fabiogomes95/legendario/releases/latest):
+
+- **Ubuntu, Debian, Mint:** o arquivo `.deb`, com `sudo apt install ./legendario_*.deb`.
+- **Outras distribuições:** o `.AppImage`. Dê permissão com `chmod +x` e abra.
+
+O app usa estes programas para buscar e sincronizar:
 
 ```sh
 pipx install subliminal
 pipx install ffsubsync   # só para vídeos sem legenda embutida; usa o ffmpeg
 ```
 
-Depois:
+### Compilar
+
+Precisa de Rust, Node com `pnpm` e das [dependências do Tauri 2](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
 ./scripts/instalar.sh

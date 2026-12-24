@@ -4,6 +4,16 @@ O que mudou em cada versão, da mais nova para a mais antiga. A numeração segu
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-12-23
+
+Primeira versão pronta para baixar, sem precisar compilar. O app é o mesmo da 0.2.0.
+
+### Novo
+- Pacote `.deb` para Ubuntu 22.04, Debian 12, Mint 21 e mais novos.
+- AppImage para as outras distribuições de 64 bits.
+
+Para baixar legendas, instale também o `subliminal`: `pipx install subliminal`.
+
 ## [0.2.0] - 2026-12-23
 
 ### Novo
@@ -32,6 +42,7 @@ O que mudou em cada versão, da mais nova para a mais antiga. A numeração segu
 
 Primeira versão: lê uma pasta, baixa legendas em português do Brasil, sincroniza pela legenda embutida ou pelo áudio, mostra o quanto ficou certo e desfaz cada mudança.
 
-[Não lançado]: https://github.com/fabiogomes95/legendario/compare/v0.2.0...HEAD
+[Não lançado]: https://github.com/fabiogomes95/legendario/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/fabiogomes95/legendario/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/fabiogomes95/legendario/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/fabiogomes95/legendario/releases/tag/v0.1.0

@@ -31,4 +31,4 @@ App desktop Linux que baixa e sincroniza legendas pt-BR. Interface em português
 
 ## Versões
 - Toda mudança que quem usa percebe entra em `Não lançado`, no `CHANGELOG.md`, escrita para quem usa.
-- Ao lançar: mover para a versão nova com a data, atualizar os links do fim, subir o número em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`, criar a tag `vX.Y.Z` e o Release com o mesmo texto.
+- Ao lançar: mover para a versão nova com a data, atualizar os links do fim, subir o número em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`, ensaiar num ramo `lancar-*`, juntar na `main` e enviar a tag `vX.Y.Z`. O GitHub gera os pacotes e publica o Release com o texto do changelog.
