@@ -1,8 +1,9 @@
-# Gera o AppImage e o .deb. Com uma tag vX.Y.Z, publica o Release; à mão, só testa.
+# Gera o AppImage e o .deb. Com uma tag vX.Y.Z, publica o Release; à mão ou num ramo lancar-*, só testa.
 name: Lançar
 on:
   push:
     tags: ['v*.*.*']
+    branches: ['lancar-*']
   workflow_dispatch:
 
 permissions:
