@@ -27,6 +27,7 @@ App desktop Linux que baixa e sincroniza legendas pt-BR. Interface em português
 - `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
 - `cargo test --manifest-path src-tauri/Cargo.toml`
 - `pnpm typecheck && pnpm build`
+- O CI (`conferir.yml`) repete tudo isso a cada push na `main`; o `lancar.yml` cuida só dos pacotes e do Release.
 
 ## Versões
 - O número muda em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`.
