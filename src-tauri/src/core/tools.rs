@@ -120,11 +120,29 @@ fn silent_sources(output: &str) -> Option<String> {
     Some(line.split_once(": ")?.1.trim().trim_end_matches('.').to_owned())
 }
 
+/// O AppImage aponta estas variáveis para dentro dele; herdadas, quebram o Python do sistema.
+fn outside_bundle(command: &mut Command, bundled: bool) {
+    if !bundled { return; }
+    for name in ["LD_LIBRARY_PATH", "LD_PRELOAD", "PYTHONHOME", "PYTHONPATH"] { command.env_remove(name); }
+}
+
 async fn run(mut command: Command, what: &'static str, limit: Duration, cancel: &mut watch::Receiver<u64>) -> Result<Output> {
+    outside_bundle(&mut command, std::env::var_os("APPDIR").is_some());
     command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
     let child = command.spawn()?;
     tokio::select! {
         output = tokio::time::timeout(limit, child.wait_with_output()) => Ok(output.map_err(|_| Error::Timeout(what))??),
         _ = cancel.changed() => Err(Error::Cancelled),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn programa_externo_nao_herda_o_ambiente_do_appimage() {
+        let removed = |bundled| { let mut command = Command::new("true"); outside_bundle(&mut command, bundled); command.as_std().get_envs().filter(|(_, value)| value.is_none()).count() };
+        assert_eq!((removed(true), removed(false)), (4, 0));
     }
 }

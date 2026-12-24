@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Legendário
+Comment=Baixa e sincroniza legendas em português
+Exec={{exec}}
+Icon={{icon}}
+Categories=AudioVideo;Video;
+StartupWMClass=legendario
+Terminal=false

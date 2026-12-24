@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Legendário",
+  "productName": "legendario",
   "mainBinaryName": "legendario",
   "version": "0.2.0",
   "identifier": "br.local.legendario",
@@ -18,5 +18,13 @@
       "csp": "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
     }
   },
-  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage"],
+    "icon": ["icons/icon.png"],
+    "category": "Video",
+    "license": "GPL-3.0-only",
+    "shortDescription": "Baixa e sincroniza legendas em português",
+    "linux": { "deb": { "desktopTemplate": "legendario.desktop", "recommends": ["pipx", "ffmpeg"] } }
+  }
 }

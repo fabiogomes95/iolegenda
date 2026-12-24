@@ -1,0 +1,100 @@
+# Gera o AppImage e o .deb. Com uma tag vX.Y.Z, publica o Release; à mão, só testa.
+name: Lançar
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - &sistema
+        name: Dependências
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils xvfb imagemagick
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+          npm install --global pnpm@12.29.0
+          pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm build
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+  empacotar:
+    # O Ubuntu mais antigo disponível: o pacote abre nele e em tudo que veio depois.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: A tag e a versão precisam ser iguais
+        if: github.ref_type == 'tag'
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - *sistema
+      - run: pnpm tauri build --bundles deb,appimage
+      - name: Separar os pacotes
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir pacotes telas
+          cp src-tauri/target/release/bundle/deb/*.deb "pacotes/legendario_${version}_amd64.deb"
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "pacotes/legendario_${version}_x86_64.AppImage"
+          (cd pacotes && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - name: Abrir os dois pacotes
+        run: |
+          # Vídeos de mentira, para a lista aparecer na tela.
+          mkdir -p "$HOME/Exemplo/Temporada 1" "$HOME/.local/share/br.local.legendario"
+          touch "$HOME/Exemplo/Temporada 1/s01e01.mp4" "$HOME/Exemplo/Temporada 1/s01e02.mp4"
+          printf %s "$HOME/Exemplo" > "$HOME/.local/share/br.local.legendario/ultima-pasta"
+          sudo apt-get install -qy ./pacotes/*.deb
+          cat /usr/share/applications/*egend*.desktop
+          chmod +x pacotes/*.AppImage
+          open() {
+            xvfb-run -a -s '-screen 0 1280x800x24' bash -c '
+              "${@:2}" & app=$!
+              sleep 15
+              import -window root "telas/$1.png"
+              kill -0 $app || { echo "$1 fechou sozinho"; exit 1; }
+              for pid in $(pgrep -x legendario); do tr "\0" "\n" < /proc/$pid/environ | grep -E "^(PYTHON|LD_|APPDIR)" || true; done
+              pkill -x legendario
+            ' _ "$@"
+          }
+          open deb legendario
+          open appimage env APPIMAGE_EXTRACT_AND_RUN=1 ./pacotes/*.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: telas, path: telas, retention-days: 7 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: pacotes, path: pacotes, if-no-files-found: error }
+
+  publicar:
+    if: github.ref_type == 'tag'
+    needs: [conferir, empacotar]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: gh run download "$GITHUB_RUN_ID" --name pacotes --dir pacotes
+      - name: Publicar com o texto do CHANGELOG
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="## [$version]" 'index($0, v) == 1 {on=1; next} /^## \[/ || /^\[/ {on=0} on' CHANGELOG.md > notas.md
+          grep -q '[^[:space:]]' notas.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Legendário $version" --notes-file notas.md pacotes/*
