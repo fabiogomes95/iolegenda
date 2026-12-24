@@ -11,6 +11,12 @@ const REACH: f64 = 300.0;
 const BIN: f64 = 0.1;
 /// Uma fala bate quando começa a menos de meio segundo da referência.
 const NEAR: f64 = 0.5;
+/// Mesmo sem relação nenhuma, perto de 30% das falas batem por acaso.
+const CHANCE: f64 = 0.3;
+/// Abaixo disto a legenda é de outro corte ou de outro episódio.
+const ACCEPTABLE: f64 = 0.45;
+/// Trecho com menos falas que isto não diz nada sozinho.
+const MIN_SLICE: usize = 5;
 const CANDIDATES: usize = 5;
 pub const SLICES: usize = 24;
 
@@ -22,6 +28,8 @@ pub struct Slice {
     pub matched: f64,
     /// Diferença típica no trecho, em segundos. Positiva: a legenda entra adiantada.
     pub drift: Option<f64>,
+    /// O trecho foge do tempo o bastante para avisar.
+    pub off: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -30,6 +38,8 @@ pub struct Quality {
     pub matched: f64,
     /// Diferença típica, sem sinal, entre as falas que batem.
     pub drift: f64,
+    /// Dois trechos seguidos fora do tempo: é corte diferente, não uma fala solta.
+    pub uneven: bool,
     pub slices: Vec<Slice>,
 }
 
@@ -59,12 +69,22 @@ pub fn measure(times: &[f64], reference: &[f64]) -> Option<Quality> {
     let mut buckets = vec![Vec::new(); SLICES];
     for (time, gap) in &gaps { buckets[(((time - first) / span) as usize).min(SLICES - 1)].push(*gap); }
     let all: Vec<f64> = gaps.iter().map(|(_, gap)| *gap).collect();
+    let slices: Vec<Slice> = buckets.iter().map(|gaps| {
+        let (matched, drift) = (share(gaps), median(close(gaps, 1.0)));
+        let off = gaps.len() >= MIN_SLICE && (matched < 0.4 || drift.is_none_or(|drift| drift.abs() > 0.3));
+        Slice { lines: gaps.len(), matched, drift, off }
+    }).collect();
     Some(Quality {
         matched: share(&all),
         drift: median(close(&all, NEAR).iter().map(|gap| gap.abs()).collect()).unwrap_or(NEAR),
-        slices: buckets.iter().map(|gaps| Slice { lines: gaps.len(), matched: share(gaps), drift: median(close(gaps, 1.0)) }).collect(),
+        uneven: slices.windows(2).any(|pair| pair.iter().all(|slice| slice.off)),
+        slices,
     })
 }
+
+/// Parte das falas que precisa bater. Com poucas falas o acaso oscila mais, e o ajuste
+/// escolhe o melhor entre milhares de deslocamentos; por isso a exigência sobe.
+pub fn required(lines: usize) -> f64 { (CHANCE + 1.9 / (lines.max(1) as f64).sqrt()).max(ACCEPTABLE) }
 
 /// Os deslocamentos mais votados, já refinados.
 fn offsets(times: &[f64], reference: &[f64]) -> Vec<f64> {
@@ -157,7 +177,23 @@ mod tests {
         let times: Vec<f64> = reference.iter().map(|t| if *t > half { t - 0.4 } else { *t }).collect();
         let quality = measure(&times, &reference).expect("mede");
         assert!(quality.slices[2].drift.expect("trecho").abs() < 0.01);
+        assert!(quality.uneven && !quality.slices[2].off && quality.slices[SLICES - 2].off);
         assert!((quality.slices[SLICES - 2].drift.expect("trecho") - 0.4).abs() < 0.01);
+    }
+
+    #[test]
+    fn final_fora_do_tempo_nao_se_esconde_na_media() {
+        let reference = speech(700);
+        let times: Vec<f64> = reference.iter().enumerate().map(|(i, t)| if i > 520 { t - 2.0 } else { *t }).collect();
+        let quality = measure(&times, &reference).expect("mede");
+        assert!(quality.matched > 0.6 && quality.drift < 0.25 && quality.uneven);
+        assert!(!measure(&reference, &reference).expect("mede").uneven);
+    }
+
+    #[test]
+    fn poucas_falas_exigem_mais() {
+        assert_eq!(required(700), ACCEPTABLE);
+        assert!(required(80) > 0.5 && required(40) > 0.59 && required(10) > 0.89);
     }
 
     #[test]

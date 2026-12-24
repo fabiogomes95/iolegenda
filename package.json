@@ -1,7 +1,7 @@
 {
   "name": "legendario",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "app": "tauri dev"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/sofia-sans-semi-condensed": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",

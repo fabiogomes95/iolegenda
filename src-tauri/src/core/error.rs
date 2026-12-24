@@ -16,6 +16,14 @@ pub enum Error {
     Timeout(&'static str),
     #[error("Nenhuma legenda encontrada para “{0}”. Ajuste o nome da busca e tente de novo.")]
     NotFound(String),
+    #[error("Nenhuma legenda encontrada para “{query}”, mas estas fontes não responderam: {sources}. Verifique a internet e tente de novo.")]
+    SourcesDown { query: String, sources: String },
+    #[error("A busca de legendas falhou: {0}")]
+    Search(String),
+    #[error("Não achei a biblioteca do subliminal para listar as opções. Reinstale o subliminal com pipx.")]
+    NoLibrary,
+    #[error("A legenda tem só {0} falas, pouco para conferir com este vídeo. Nada foi salvo.")]
+    TooShort(usize),
     #[error("A legenda baixada não bate com este vídeo ({0}% das falas). Nada foi salvo.")]
     Mismatch(u8),
     #[error("Não consegui sincronizar pelo áudio: {0}")]

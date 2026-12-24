@@ -52,6 +52,20 @@ pub fn query(video: &Path) -> String {
     format!("{title} S{season_number:02}E{number:02} {}", tidy(&stem[end..])).trim().to_owned()
 }
 
+/// Palavras comuns em português que não aparecem em inglês, espanhol, italiano ou francês.
+/// As sem acento cobrem legendas antigas, digitadas sem ele.
+const PORTUGUESE: [&str; 17] = ["não", "nao", "você", "voce", "vocês", "voces", "uma", "é", "isso", "eu", "são", "muito", "ele", "ela", "meu", "minha", "então"];
+
+/// Em português, essas palavras passam de 10% do texto; em outras línguas, quase não aparecem.
+pub fn reads_portuguese(text: &str) -> bool {
+    let (mut words, mut known) = (0usize, 0usize);
+    for word in text.split(|c: char| !c.is_alphabetic()).filter(|word| !word.is_empty()) {
+        words += 1;
+        if PORTUGUESE.contains(&word.to_lowercase().as_str()) { known += 1; }
+    }
+    known > 0 && known * 100 >= words * 3
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,5 +80,11 @@ mod tests {
             ("/v/Filmes/The.Truman.Show.1998.2160p.mkv", "The Truman Show 1998 2160p"),
             ("/v/Séries/Pão é Vida/Temporada 2/s2e10 - Açaí.mkv", "Pão é Vida S02E10 Açaí"),
         ] { assert_eq!(query(Path::new(path)), expected); }
+    }
+
+    #[test]
+    fn reconhece_portugues_pelo_texto() {
+        for text in ["Você demorou.\nEu sei, mas não deu.", "Nao sei o que ele quer com isso.", "A estrada fechou antes da primeira neve. Então vamos a pé, não é longe."] { assert!(reads_portuguese(text), "{text}"); }
+        for text in ["You are late.\nI know, but we have to do it, um, now.", "No sé lo que quiere, pero está muy lejos para mí.", "Non lo so, ma è una bella giornata.", "Je ne sais pas, il est arrivé avec elle.", "123"] { assert!(!reads_portuguese(text), "{text}"); }
     }
 }

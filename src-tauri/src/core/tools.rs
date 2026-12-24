@@ -3,6 +3,7 @@
 
 use super::error::{Error, Result};
 use super::srt;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Output, Stdio};
 use std::time::Duration;
@@ -13,6 +14,23 @@ pub const LANGUAGE: &str = "pt-BR";
 const DOWNLOAD_LIMIT: Duration = Duration::from_secs(90);
 /// Pelo áudio, o arquivo inteiro precisa ser lido do disco.
 const AUDIO_LIMIT: Duration = Duration::from_secs(20 * 60);
+
+const HELPER: &str = include_str!("alternativas.py");
+
+/// Quanto o nome da legenda combina com o do vídeo. Não diz nada sobre o tempo das falas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ReleaseFit { Release, Source, Other }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Alternative { pub provider: String, pub id: String, pub release: String, pub fit: ReleaseFit }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Alternatives {
+    pub items: Vec<Alternative>,
+    /// Fontes que não responderam.
+    pub silent: Vec<String>,
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct Tools { pub subliminal: Option<PathBuf>, pub ffsubsync: Option<PathBuf> }
@@ -32,13 +50,49 @@ impl Tools {
         let name = format!("{}.mkv", query.replace(['/', '\0'], " "));
         let mut command = Command::new(program);
         command.args(["download", "-l", LANGUAGE, "-F", "srt", "-d"]).arg(folder.path()).arg("--").arg(name).current_dir(folder.path());
-        run(command, "A busca de legendas", DOWNLOAD_LIMIT, cancel).await?;
+        let result = run(command, "A busca de legendas", DOWNLOAD_LIMIT, cancel).await?;
         let found = std::fs::read_dir(folder.path())?.filter_map(|entry| Some(entry.ok()?.path()))
             .find(|path| path.extension().is_some_and(|extension| extension == "srt"));
         match found {
             Some(path) => Ok(srt::decode(&std::fs::read(path)?)),
-            None => Err(Error::NotFound(query.to_owned())),
+            None if !result.status.success() => Err(Error::Search(last_line(&result.stderr))),
+            // Sem internet o subliminal termina como se tivesse dado certo; só o texto conta quem falhou.
+            None => Err(match silent_sources(&String::from_utf8_lossy(&result.stdout)) {
+                Some(sources) => Error::SourcesDown { query: query.to_owned(), sources },
+                None => Error::NotFound(query.to_owned()),
+            }),
         }
+    }
+
+    /// Prepara o script auxiliar com o Python em que o subliminal está instalado.
+    fn helper(&self, folder: &Path, action: &str, query: &str) -> Result<Command> {
+        let program = self.subliminal.as_ref().ok_or(Error::MissingTool("subliminal"))?;
+        let content = std::fs::read(program)?;
+        let first = String::from_utf8_lossy(content.split(|byte| *byte == b'\n').next().unwrap_or_default()).into_owned();
+        let mut words = first.strip_prefix("#!").ok_or(Error::NoLibrary)?.split_whitespace();
+        let interpreter = words.next().filter(|_| first.contains("python")).ok_or(Error::NoLibrary)?;
+        let script = folder.join("alternativas.py");
+        std::fs::write(&script, HELPER)?;
+        let mut command = Command::new(interpreter);
+        command.args(words).arg(script).arg(action).arg(format!("{}.mkv", query.replace(['/', '\0'], " "))).current_dir(folder);
+        Ok(command)
+    }
+
+    pub async fn alternatives(&self, query: &str, cancel: &mut watch::Receiver<u64>) -> Result<Alternatives> {
+        let folder = tempfile::tempdir()?;
+        let result = run(self.helper(folder.path(), "listar", query)?, "A busca de legendas", DOWNLOAD_LIMIT, cancel).await?;
+        if !result.status.success() { return Err(Error::Search(last_line(&result.stderr))); }
+        serde_json::from_slice(&result.stdout).map_err(|_| Error::Search("a resposta veio em formato desconhecido".into()))
+    }
+
+    pub async fn download_chosen(&self, query: &str, provider: &str, id: &str, cancel: &mut watch::Receiver<u64>) -> Result<String> {
+        let folder = tempfile::tempdir()?;
+        let output = folder.path().join("escolhida.srt");
+        let mut command = self.helper(folder.path(), "baixar", query)?;
+        command.arg(provider).arg(id).arg(&output);
+        let result = run(command, "O download da legenda", DOWNLOAD_LIMIT, cancel).await?;
+        if !result.status.success() || !output.is_file() { return Err(Error::Search(last_line(&result.stderr))); }
+        Ok(srt::decode(&std::fs::read(output)?))
     }
 
     pub async fn sync_by_audio(&self, video: &Path, subtitle: &str, cancel: &mut watch::Receiver<u64>) -> Result<String> {
@@ -50,16 +104,24 @@ impl Tools {
         command.arg(video).arg("-i").arg(&input).arg("-o").arg(&output);
         let result = run(command, "A sincronização pelo áudio", AUDIO_LIMIT, cancel).await?;
         if !result.status.success() || !output.is_file() {
-            let log = String::from_utf8_lossy(&result.stderr);
-            let reason = log.lines().rev().find(|line| !line.trim().is_empty()).unwrap_or("sem detalhes");
-            return Err(Error::AudioSync(reason.trim().chars().take(160).collect()));
+            return Err(Error::AudioSync(last_line(&result.stderr)));
         }
         Ok(srt::decode(&std::fs::read(output)?))
     }
 }
 
+fn last_line(log: &[u8]) -> String {
+    let log = String::from_utf8_lossy(log);
+    log.lines().rev().map(str::trim).find(|line| !line.is_empty()).unwrap_or("sem detalhes").chars().take(160).collect()
+}
+
+fn silent_sources(output: &str) -> Option<String> {
+    let line = output.lines().find(|line| line.contains("providers had an error"))?;
+    Some(line.split_once(": ")?.1.trim().trim_end_matches('.').to_owned())
+}
+
 async fn run(mut command: Command, what: &'static str, limit: Duration, cancel: &mut watch::Receiver<u64>) -> Result<Output> {
-    command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).kill_on_drop(true);
+    command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
     let child = command.spawn()?;
     tokio::select! {
         output = tokio::time::timeout(limit, child.wait_with_output()) => Ok(output.map_err(|_| Error::Timeout(what))??),

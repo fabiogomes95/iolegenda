@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import type { Episode } from '../lib/backend';
 import { heading, minutes } from '../lib/format';
 import type { Activity } from '../lib/useLibrary';
+import { Mono } from './Mono';
 import { Ruler } from './Ruler';
 import { State } from './State';
 
@@ -26,6 +27,7 @@ export function EpisodeList({ episodes, activity, checked, selected, locked, onC
         <tbody>
           {episodes.map((episode, index) => {
             const { title, code } = heading(episode);
+            const facts = [episode.video, episode.audio[0]].filter(Boolean).join(' · ');
             const quality = episode.subtitle?.quality;
             return (
               <Fragment key={episode.path}>
@@ -36,8 +38,8 @@ export function EpisodeList({ episodes, activity, checked, selected, locked, onC
                   </td>
                   <td>
                     <button type="button" className="title" title={episode.name}>
-                      <strong>{code ? `${code} ${title}` : title}</strong>
-                      <span>{[episode.seconds > 0 ? minutes(episode.seconds) : '', episode.video, episode.audio[0]].filter(Boolean).join(' · ') || episode.name}</span>
+                      <strong>{code && <><Mono>{code}</Mono> </>}{title}</strong>
+                      <span>{episode.seconds > 0 && <Mono>{minutes(episode.seconds)}</Mono>}{episode.seconds > 0 && facts && ' · '}{facts || (episode.seconds > 0 ? '' : episode.name)}</span>
                     </button>
                   </td>
                   <td><State episode={episode} activity={activity.get(episode.path)} /></td>

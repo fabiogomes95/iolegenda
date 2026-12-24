@@ -9,11 +9,37 @@
   --text-muted: #a9ad9f;
   /* O amarelo das legendas de cinema. */
   --accent: #f0da4c;
+  /* O mesmo destaque em traço fino: borda, contorno de foco. */
+  --accent-mark: #f0da4c;
   --accent-hover: #f7e676;
   --on-accent: #191704;
   --ok: #93c9a1;
   --warning: #eeb366;
   --danger: #f2948a;
+  --danger-surface: #2c1e1b;
+  --danger-line: #7d4640;
   --radius: 5px;
   --font: 'Sofia Sans Semi Condensed Variable', 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Sans Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --quick: 120ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eceee7;
+  --surface: #f7f8f3;
+  --surface-raised: #fdfdfb;
+  --line: #d3d6cb;
+  --line-strong: #757b6d;
+  --text: #1d1f1a;
+  --text-muted: #555a4d;
+  /* O amarelo some em traço fino sobre fundo claro; ali entra um tom escuro dele. */
+  --accent-mark: #7d6900;
+  --accent-hover: #e3cb2f;
+  --ok: #2c6e40;
+  --warning: #8a5200;
+  --danger: #a8321f;
+  --danger-surface: #f7e3de;
+  --danger-line: #d19a8f;
 }

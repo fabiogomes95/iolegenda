@@ -10,6 +10,7 @@ export const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
 
 const decimal = (digits: number) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const seconds = (value: number) => `${decimal(2).format(value)} s`;
+export const signed = (value: number) => `${Math.abs(value) < 0.005 ? '' : value > 0 ? '+' : '−'}${seconds(Math.abs(value))}`;
 export const gigabytes = (bytes: number) => `${decimal(1).format(bytes / 1024 ** 3)} GB`;
 export const percent = (part: number) => `${Math.round(part * 100)}%`;
 export const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`;
@@ -25,9 +26,10 @@ export type Verdict = 'good' | 'check' | 'off' | 'unknown';
 /**
  * As falas nunca batem todas: cada tradução divide as frases de um jeito. Acima de 60%
  * com diferença pequena, a legenda está no tempo; ao acaso, ficaria perto de 30%.
+ * Dois trechos seguidos fora do tempo pedem conferência, mesmo com média boa.
  */
 export function verdict(quality: Quality | null): Verdict {
   if (!quality) return 'unknown';
-  if (quality.matched >= 0.6 && quality.drift <= 0.25) return 'good';
+  if (quality.matched >= 0.6 && quality.drift <= 0.25 && !quality.uneven) return 'good';
   return quality.matched >= 0.45 ? 'check' : 'off';
 }

@@ -17,8 +17,10 @@ O Legendário é o jeito que encontrei de retribuir. É gratuito, de código abe
 - Lê uma pasta de séries ou filmes e mostra quais vídeos estão sem legenda.
 - Baixa e sincroniza vários episódios de uma vez.
 - Sincroniza também a legenda que você já tem, ou um arquivo `.srt` escolhido.
+- Quando algo não dá certo, lista as outras legendas encontradas para você escolher.
 - Recusa a legenda que não bate com o vídeo, sem gravar nada.
-- Permite ajuste fino de 0,1 em 0,1 segundo e desfaz cada mudança.
+- Tem tema escuro e claro.
+- Permite ajuste fino de 0,1 em 0,1 segundo e desfaz cada mudança. Zerar volta à posição sincronizada.
 
 A legenda é gravada ao lado do vídeo, como `nome-do-video.pt-BR.srt`, no formato que Jellyfin, VLC e mpv reconhecem. O vídeo nunca é alterado.
 
@@ -83,7 +85,7 @@ As legendas são feitas por tradutores e equipes de fãs, muitas vezes de graça
 
 ## Situação
 
-Versão inicial, só para Linux e só em português. Achou um problema? Abra uma issue dizendo o que aconteceu e o formato do vídeo. Não anexe vídeos nem legendas.
+Em desenvolvimento, só para Linux e só em português. O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md). Achou um problema? Abra uma issue dizendo o que aconteceu e o formato do vídeo. Não anexe vídeos nem legendas.
 
 ## Licença
 

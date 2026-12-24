@@ -1,10 +1,10 @@
 pub mod core;
 
-use crate::core::error::Result;
+use crate::core::error::{Error, Result};
 use crate::core::history::History;
 use crate::core::library::{self, Episode};
 use crate::core::service::{Outcome, Service, Source, Stage};
-use crate::core::tools::Tools;
+use crate::core::tools::{Alternatives, Tools};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -15,7 +15,7 @@ type App = Arc<Service>;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Startup { folder: Option<PathBuf>, can_download: bool, can_listen: bool }
+struct Startup { folder: Option<PathBuf>, can_download: bool, can_listen: bool, history_recovered: bool }
 
 #[derive(Deserialize)]
 struct Job { path: PathBuf, source: Source }
@@ -26,6 +26,8 @@ enum Progress {
     Stage { path: PathBuf, stage: Stage },
     Done { path: PathBuf, outcome: Box<Outcome> },
     Failed { path: PathBuf, message: String },
+    /// Parar foi escolha de quem usa; não é falha.
+    Cancelled { path: PathBuf },
 }
 
 fn remembered(app: &AppHandle) -> Option<PathBuf> { Some(app.path().app_data_dir().ok()?.join("ultima-pasta")) }
@@ -33,7 +35,7 @@ fn remembered(app: &AppHandle) -> Option<PathBuf> { Some(app.path().app_data_dir
 #[tauri::command]
 fn startup(app: AppHandle, service: State<'_, App>) -> Startup {
     let folder = remembered(&app).and_then(|file| std::fs::read_to_string(file).ok()).map(PathBuf::from).filter(|folder| folder.is_dir());
-    Startup { folder, can_download: service.tools().subliminal.is_some(), can_listen: service.tools().ffsubsync.is_some() }
+    Startup { folder, can_download: service.tools().subliminal.is_some(), can_listen: service.tools().ffsubsync.is_some(), history_recovered: service.history_recovered() }
 }
 
 #[tauri::command]
@@ -58,6 +60,7 @@ async fn process(app: AppHandle, service: State<'_, App>, folder: PathBuf, jobs:
             let result = service.process(&folder, &path, source, |stage| send(Progress::Stage { path: path.clone(), stage })).await;
             send(match result {
                 Ok(outcome) => Progress::Done { path: path.clone(), outcome: Box::new(outcome) },
+                Err(Error::Cancelled) => Progress::Cancelled { path: path.clone() },
                 Err(error) => Progress::Failed { path: path.clone(), message: error.to_string() },
             });
         });
@@ -68,6 +71,15 @@ async fn process(app: AppHandle, service: State<'_, App>, folder: PathBuf, jobs:
 
 #[tauri::command]
 fn cancel(service: State<'_, App>) { service.cancel(); }
+
+#[tauri::command]
+async fn alternatives(service: State<'_, App>, query: String) -> Result<Alternatives> { service.alternatives(&query).await }
+
+#[tauri::command]
+fn cancel_alternatives(service: State<'_, App>) { service.cancel_alternatives(); }
+
+#[tauri::command]
+async fn reset_nudge(service: State<'_, App>, folder: PathBuf, path: PathBuf) -> Result<Episode> { service.reset_nudge(&folder, &path).await }
 
 #[tauri::command]
 async fn nudge(service: State<'_, App>, folder: PathBuf, path: PathBuf, milliseconds: i64) -> Result<Episode> { service.nudge(&folder, &path, milliseconds).await }
@@ -86,7 +98,7 @@ pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
             app.manage(Arc::new(Service::new(Tools::locate(), history)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![startup, open_folder, process, cancel, nudge, undo])
+        .invoke_handler(tauri::generate_handler![startup, open_folder, process, cancel, alternatives, cancel_alternatives, nudge, reset_nudge, undo])
         .run(tauri::generate_context!())?;
     Ok(())
 }

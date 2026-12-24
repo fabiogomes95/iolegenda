@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { backend, type Episode, type Job, type Outcome, type Stage, type Startup } from './backend';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { backend, type Episode, type Job, type Outcome, type Source, type Stage, type Startup } from './backend';
 
 /** O que aconteceu por último com um vídeo nesta sessão. */
 export type Activity =
   | { kind: 'busy'; stage: Stage }
-  | { kind: 'failed'; message: string }
+  | { kind: 'failed'; message: string; source?: Source }
+  | { kind: 'cancelled' }
   | { kind: 'done'; offset: number | null; rescaled: boolean };
 
 export function useLibrary() {
@@ -14,6 +15,9 @@ export function useLibrary() {
   const [activity, setActivity] = useState<ReadonlyMap<string, Activity>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  /** O que foi pedido por último para cada vídeo, para tentar de novo. */
+  const requested = useRef(new Map<string, Source>());
 
   const mark = useCallback((path: string, value: Activity | null) => setActivity(current => {
     const next = new Map(current);
@@ -42,7 +46,11 @@ export function useLibrary() {
     const subscription = backend.onProgress(progress => {
       if (progress.kind === 'stage') mark(progress.path, { kind: 'busy', stage: progress.stage });
       else if (progress.kind === 'done') finish(progress.outcome);
-      else mark(progress.path, { kind: 'failed', message: progress.message });
+      else if (progress.kind === 'cancelled') mark(progress.path, { kind: 'cancelled' });
+      else {
+        const source = requested.current.get(progress.path);
+        mark(progress.path, { kind: 'failed', message: progress.message, ...(source ? { source } : {}) });
+      }
     });
     backend.startup().then(value => {
       if (!alive) return;
@@ -55,7 +63,7 @@ export function useLibrary() {
   const run = useCallback(async (jobs: Job[]) => {
     if (!folder || jobs.length === 0) return;
     setError(null);
-    for (const job of jobs) mark(job.path, { kind: 'busy', stage: 'waiting' });
+    for (const job of jobs) { requested.current.set(job.path, job.source); mark(job.path, { kind: 'busy', stage: 'waiting' }); }
     try { await backend.process(folder, jobs); } catch (reason) { setError(String(reason)); }
   }, [folder, mark]);
 

@@ -17,9 +17,10 @@ App desktop Linux que baixa e sincroniza legendas pt-BR. Interface em português
 - Git sem caminho pessoal, legenda, vídeo ou nome de arquivo real.
 
 ## Visual
-- Escuro, denso, sem card dentro de card, gradiente decorativo ou sombra. Cores só por tokens.
+- Tema escuro (padrão) e claro, denso, sem card dentro de card, gradiente decorativo ou sombra. Cores só por tokens.
 - Amarelo de legenda só na ação principal e na seleção. Alerta só no que exige ação.
-- Fonte Sofia Sans Semi Condensed. Nada de Inter. Números tabulares. Sem emoji.
+- Seguir o `DESIGN.md`.
+- Fonte Sofia Sans Semi Condensed; JetBrains Mono só em dado técnico, pelo componente `Mono`. Nada de Inter. Números tabulares. Sem emoji.
 - A régua mostra dado real. Nenhum gráfico de enfeite.
 
 ## Verificação
@@ -27,3 +28,7 @@ App desktop Linux que baixa e sincroniza legendas pt-BR. Interface em português
 - `cargo test --manifest-path src-tauri/Cargo.toml`
 - `pnpm typecheck && pnpm build`
 - Commits sem coautoria de IA.
+
+## Versões
+- Toda mudança que quem usa percebe entra em `Não lançado`, no `CHANGELOG.md`, escrita para quem usa.
+- Ao lançar: mover para a versão nova com a data, atualizar os links do fim, subir o número em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`, criar a tag `vX.Y.Z` e o Release com o mesmo texto.
