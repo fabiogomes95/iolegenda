@@ -49,7 +49,7 @@ export function App() {
     return (
       <main className="blank">
         <h2>Escolha a pasta de uma série ou filme</h2>
-        <p className="muted">O Legendário baixa as legendas em português, acerta o tempo pela legenda que já vem no vídeo e mostra o quanto ficou certo.</p>
+        <p className="muted">O io.legenda baixa as legendas em português, acerta o tempo pela legenda que já vem no vídeo e mostra o quanto ficou certo.</p>
         {error && <p className="danger" role="alert">{error}</p>}
         <button type="button" className="button primary" onClick={() => void pickFolder()}><FolderOpen {...icon} />Escolher pasta</button>
       </main>
@@ -58,7 +58,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="bar">
-        <div className="place"><h1>{folder?.split('/').filter(Boolean).at(-1) ?? 'Legendário'}</h1><p className="muted">{loading ? 'Lendo a pasta' : summary}</p></div>
+        <div className="place"><h1>{folder?.split('/').filter(Boolean).at(-1) ?? 'io.legenda'}</h1><p className="muted">{loading ? 'Lendo a pasta' : summary}</p></div>
         <ThemeToggle />
         <button type="button" className="button" disabled={busy || loading} onClick={() => void pickFolder()}><FolderOpen {...icon} />Trocar pasta</button>
         <button type="button" className="button" disabled={busy || loading || !folder} onClick={() => folder && void load(folder)}><RotateCw {...icon} />Reler</button>

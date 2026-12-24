@@ -1,4 +1,4 @@
-# Legendário
+# io.legenda
 
 App para Linux que baixa legendas em português do Brasil, acerta o tempo delas e mostra o quanto ficou certo.
 
@@ -10,7 +10,7 @@ App para Linux que baixa legendas em português do Brasil, acerta o tempo delas 
 
 Quando comecei a ver série, *Diários de um Vampiro* saía e eu corria atrás da legenda. Achar uma que servisse, acertar o tempo e conferir tudo era por minha conta, na mão. Muita gente da comunidade me ajudou nessa época.
 
-O Legendário é o jeito que encontrei de retribuir. É gratuito, de código aberto, e vai continuar assim.
+O io.legenda é o jeito que encontrei de retribuir. É gratuito, de código aberto, e vai continuar assim.
 
 ## O que faz
 
@@ -26,7 +26,7 @@ A legenda é gravada ao lado do vídeo, como `nome-do-video.pt-BR.srt`, no forma
 
 ## Como a sincronia funciona
 
-Muitos MKV já trazem legendas embutidas, no tempo certo, mesmo que em imagem ou em outro idioma. O Legendário lê só o índice do arquivo, descobre quando cada fala aparece e alinha a legenda baixada a esses tempos. Leva cerca de um décimo de segundo por episódio, sem ler o vídeo inteiro.
+Muitos MKV já trazem legendas embutidas, no tempo certo, mesmo que em imagem ou em outro idioma. O io.legenda lê só o índice do arquivo, descobre quando cada fala aparece e alinha a legenda baixada a esses tempos. Leva cerca de um décimo de segundo por episódio, sem ler o vídeo inteiro.
 
 Na régua, cada traço é um trecho do vídeo: na linha, está no tempo; acima, adiantado; abaixo, atrasado.
 
@@ -36,9 +36,9 @@ Sem legenda embutida, a sincronia é feita pelo áudio, com o `ffsubsync`. Leva 
 
 ## Instalar
 
-Baixe na [página de versões](https://github.com/fabiogomes95/legendario/releases/latest):
+Baixe na [página de versões](https://github.com/fabiogomes95/iolegenda/releases/latest):
 
-- **Ubuntu, Debian, Mint:** o arquivo `.deb`, com `sudo apt install ./legendario_*.deb`.
+- **Ubuntu, Debian, Mint:** o arquivo `.deb`, com `sudo apt install ./iolegenda_*.deb`.
 - **Outras distribuições:** o `.AppImage`. Dê permissão com `chmod +x` e abra.
 
 O app usa estes programas para buscar e sincronizar:
@@ -76,7 +76,7 @@ pnpm typecheck && pnpm build
 Os testes não usam internet nem vídeos reais. Para medir uma pasta sua, só leitura:
 
 ```sh
-LEGENDARIO_PASTA=/caminho/dos/videos cargo test --manifest-path src-tauri/Cargo.toml --test fluxo mede -- --ignored --nocapture
+IOLEGENDA_PASTA=/caminho/dos/videos cargo test --manifest-path src-tauri/Cargo.toml --test fluxo mede -- --ignored --nocapture
 ```
 
 ## Limites

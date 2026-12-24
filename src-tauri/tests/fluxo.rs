@@ -1,11 +1,11 @@
 //! O caminho completo com um MKV mínimo e programas externos de mentira.
 #![allow(clippy::expect_used)] // Nos testes, parar com a mensagem é o que se quer.
 
-use legendario::core::error::Error;
-use legendario::core::history::History;
-use legendario::core::service::{Service, Source, Stage};
-use legendario::core::tools::Tools;
-use legendario::core::{library, srt};
+use iolegenda::core::error::Error;
+use iolegenda::core::history::History;
+use iolegenda::core::service::{Service, Source, Stage};
+use iolegenda::core::tools::Tools;
+use iolegenda::core::{library, srt};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -276,24 +276,24 @@ async fn cancelar_interrompe_o_download() {
 #[test]
 fn arquivo_cortado_ou_estranho_nao_derruba() {
     let whole = matroska(&starts(), true);
-    for length in (0..whole.len()).step_by(97) { let _ = legendario::core::mkv::read(&mut std::io::Cursor::new(&whole[..length])); }
-    assert!(legendario::core::mkv::read(&mut std::io::Cursor::new(b"RIFF nada disso")).is_err());
+    for length in (0..whole.len()).step_by(97) { let _ = iolegenda::core::mkv::read(&mut std::io::Cursor::new(&whole[..length])); }
+    assert!(iolegenda::core::mkv::read(&mut std::io::Cursor::new(b"RIFF nada disso")).is_err());
 }
 
 /// Mede arquivos de verdade, só leitura:
-/// `LEGENDARIO_PASTA=/videos cargo test --test fluxo -- --ignored --nocapture`
-/// Com `LEGENDARIO_ORIGINAIS`, alinha também `<nome do vídeo>.srt` dessa pasta.
+/// `IOLEGENDA_PASTA=/videos cargo test --test fluxo -- --ignored --nocapture`
+/// Com `IOLEGENDA_ORIGINAIS`, alinha também `<nome do vídeo>.srt` dessa pasta.
 #[test]
 #[ignore = "precisa de vídeos reais"]
 fn mede_pasta_real() {
-    let root = PathBuf::from(std::env::var_os("LEGENDARIO_PASTA").expect("LEGENDARIO_PASTA"));
+    let root = PathBuf::from(std::env::var_os("IOLEGENDA_PASTA").expect("IOLEGENDA_PASTA"));
     for video in library::videos(&root).expect("lista") {
         let began = std::time::Instant::now();
         let episode = library::inspect(&root, &video);
         let quality = episode.subtitle.as_ref().and_then(|subtitle| subtitle.quality.as_ref());
         println!("{} | {} | {:?} | pt {:?} de {} | ref {} | {:?} | {:?} | {} ms", episode.query, episode.video, episode.audio, episode.embedded, episode.embedded_total,
             episode.has_reference, quality.map(|q| ((q.matched * 100.0) as u32, (q.drift * 1000.0) as u32)), episode.problem, began.elapsed().as_millis());
-        let Some(folder) = std::env::var_os("LEGENDARIO_ORIGINAIS") else { continue };
+        let Some(folder) = std::env::var_os("IOLEGENDA_ORIGINAIS") else { continue };
         let original = Path::new(&folder).join(video.file_name().expect("nome")).with_extension("srt");
         let Ok(bytes) = fs::read(original) else { continue };
         let references = library::references(&library::read_media(&video).expect("lê").expect("mkv"));
@@ -302,11 +302,11 @@ fn mede_pasta_real() {
     }
 }
 
-/// Baixa de verdade para o vídeo em `LEGENDARIO_VIDEO` e grava ao lado dele. Use um link simbólico numa pasta temporária.
+/// Baixa de verdade para o vídeo em `IOLEGENDA_VIDEO` e grava ao lado dele. Use um link simbólico numa pasta temporária.
 #[tokio::test]
 #[ignore = "usa a internet e um vídeo real"]
 async fn baixa_de_verdade() {
-    let video = PathBuf::from(std::env::var_os("LEGENDARIO_VIDEO").expect("LEGENDARIO_VIDEO"));
+    let video = PathBuf::from(std::env::var_os("IOLEGENDA_VIDEO").expect("IOLEGENDA_VIDEO"));
     let folder = tempfile::tempdir().expect("pasta");
     let service = Service::new(Tools::locate(), History::open(folder.path().into()).expect("histórico"));
     let root = video.parent().expect("pasta");

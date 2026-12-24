@@ -1,4 +1,4 @@
-# Design do Legendário
+# Design do io.legenda
 
 Ferramenta de mesa para quem confere legenda: densa e silenciosa, escura por padrão e com um tema claro. A tela mostra o que foi medido e só chama atenção para o que precisa de ação.
 

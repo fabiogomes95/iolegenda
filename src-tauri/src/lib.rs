@@ -3,6 +3,7 @@ pub mod core;
 use crate::core::error::{Error, Result};
 use crate::core::history::History;
 use crate::core::library::{self, Episode};
+use crate::core::rename;
 use crate::core::service::{Outcome, Service, Source, Stage};
 use crate::core::tools::{Alternatives, Tools};
 use serde::{Deserialize, Serialize};
@@ -88,6 +89,9 @@ async fn nudge(service: State<'_, App>, folder: PathBuf, path: PathBuf, millisec
 async fn undo(service: State<'_, App>, folder: PathBuf, path: PathBuf) -> Result<Episode> { service.undo(&folder, &path).await }
 
 pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    if let Some(Err(error)) = rename::data_folder().map(|data| rename::bring_old_data(&data)) {
+        eprintln!("Os dados do nome antigo não foram trazidos: {error}");
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") { let _ = window.set_focus(); }

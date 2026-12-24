@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "legendario",
-  "mainBinaryName": "legendario",
-  "version": "0.2.1",
-  "identifier": "br.local.legendario",
+  "productName": "iolegenda",
+  "mainBinaryName": "iolegenda",
+  "version": "0.3.0",
+  "identifier": "br.local.iolegenda",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1430",
@@ -12,7 +12,7 @@
   },
   "app": {
     "windows": [
-      { "label": "main", "title": "Legendário", "width": 1180, "height": 760, "minWidth": 900, "minHeight": 560, "theme": "Dark" }
+      { "label": "main", "title": "io.legenda", "width": 1180, "height": 760, "minWidth": 900, "minHeight": 560, "theme": "Dark" }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
@@ -25,6 +25,6 @@
     "category": "Video",
     "license": "GPL-3.0-only",
     "shortDescription": "Baixa e sincroniza legendas em português",
-    "linux": { "deb": { "desktopTemplate": "legendario.desktop", "recommends": ["pipx", "ffmpeg"] } }
+    "linux": { "deb": { "desktopTemplate": "iolegenda.desktop", "recommends": ["pipx", "ffmpeg"], "provides": ["legendario"], "conflicts": ["legendario"], "replaces": ["legendario"] } }
   }
 }

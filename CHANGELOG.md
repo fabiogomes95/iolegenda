@@ -4,6 +4,15 @@ O que mudou em cada versão, da mais nova para a mais antiga. A numeração segu
 
 ## [Não lançado]
 
+## [0.3.0] - 2026-12-23
+
+O Legendário agora se chama **io.legenda**.
+
+### Mudou
+- Nome novo na janela, no menu e nos pacotes. No terminal, o comando é `iolegenda`.
+- A última pasta, o tema e o histórico de desfazer são trazidos sozinhos na primeira abertura.
+- O `.deb` novo substitui o antigo. Quem usa o AppImage pode apagar o arquivo antigo.
+
 ## [0.2.1] - 2026-12-23
 
 Primeira versão pronta para baixar, sem precisar compilar. O app é o mesmo da 0.2.0.
@@ -42,7 +51,8 @@ Para baixar legendas, instale também o `subliminal`: `pipx install subliminal`.
 
 Primeira versão: lê uma pasta, baixa legendas em português do Brasil, sincroniza pela legenda embutida ou pelo áudio, mostra o quanto ficou certo e desfaz cada mudança.
 
-[Não lançado]: https://github.com/fabiogomes95/legendario/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/fabiogomes95/legendario/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/fabiogomes95/legendario/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/fabiogomes95/legendario/releases/tag/v0.1.0
+[Não lançado]: https://github.com/fabiogomes95/iolegenda/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/fabiogomes95/iolegenda/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/fabiogomes95/iolegenda/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/fabiogomes95/iolegenda/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/fabiogomes95/iolegenda/releases/tag/v0.1.0

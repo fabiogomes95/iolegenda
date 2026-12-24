@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Legendário
+Name=io.legenda
 Comment=Baixa e sincroniza legendas em português
 Exec={{exec}}
 Icon={{icon}}
 Categories=AudioVideo;Video;
-StartupWMClass=legendario
+StartupWMClass=iolegenda
 Terminal=false

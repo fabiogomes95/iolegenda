@@ -49,12 +49,12 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           mkdir pacotes telas
-          cp src-tauri/target/release/bundle/deb/*.deb "pacotes/legendario_${version}_amd64.deb"
-          cp src-tauri/target/release/bundle/appimage/*.AppImage "pacotes/legendario_${version}_x86_64.AppImage"
+          cp src-tauri/target/release/bundle/deb/*.deb "pacotes/iolegenda_${version}_amd64.deb"
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "pacotes/iolegenda_${version}_x86_64.AppImage"
           (cd pacotes && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Abrir os dois pacotes
         run: |
-          # Vídeos de mentira, para a lista aparecer na tela.
+          # Vídeos de mentira, para a lista aparecer na tela. A pasta de dados é a do nome antigo: o app precisa trazê-la.
           mkdir -p "$HOME/Exemplo/Temporada 1" "$HOME/.local/share/br.local.legendario"
           touch "$HOME/Exemplo/Temporada 1/s01e01.mp4" "$HOME/Exemplo/Temporada 1/s01e02.mp4"
           printf %s "$HOME/Exemplo" > "$HOME/.local/share/br.local.legendario/ultima-pasta"
@@ -74,12 +74,13 @@ jobs:
               echo "$1: $colors cores depois de $((try * 2)) s"
               xwininfo -root -tree | grep -i legend || true
               kill -0 $app || { echo "$1 fechou sozinho"; exit 1; }
-              pkill -x legendario
+              pkill -x iolegenda
               [ "$colors" -gt 50 ]
             ' _ "$@"
           }
           failed=0
-          open deb legendario || failed=1
+          open deb iolegenda || failed=1
+          test "$(cat "$HOME/.local/share/br.local.iolegenda/ultima-pasta")" = "$HOME/Exemplo" || failed=1
           open appimage env APPIMAGE_EXTRACT_AND_RUN=1 ./pacotes/*.AppImage || failed=1
           exit $failed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -107,4 +108,4 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           awk -v v="## [$version]" 'index($0, v) == 1 {on=1; next} /^## \[/ || /^\[/ {on=0} on' CHANGELOG.md > notas.md
           grep -q '[^[:space:]]' notas.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Legendário $version" --notes-file notas.md pacotes/*
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "io.legenda $version" --notes-file notas.md pacotes/*

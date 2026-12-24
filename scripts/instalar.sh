@@ -5,17 +5,19 @@ cd "$(dirname "$0")/.."
 pnpm install --frozen-lockfile
 pnpm tauri build --no-bundle
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
-install -Dm755 src-tauri/target/release/legendario "$HOME/.local/bin/legendario"
-install -Dm644 src-tauri/icons/icon.png "$data/icons/hicolor/512x512/apps/legendario.png"
+install -Dm755 src-tauri/target/release/iolegenda "$HOME/.local/bin/iolegenda"
+install -Dm644 src-tauri/icons/icon.png "$data/icons/hicolor/512x512/apps/iolegenda.png"
 mkdir -p "$data/applications"
-cat > "$data/applications/legendario.desktop" <<DESKTOP
+cat > "$data/applications/iolegenda.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Legendário
+Name=io.legenda
 Comment=Baixa e sincroniza legendas em português
-Exec="$HOME/.local/bin/legendario"
-Icon=legendario
+Exec="$HOME/.local/bin/iolegenda"
+Icon=iolegenda
 Categories=AudioVideo;Video;
-StartupWMClass=legendario
+StartupWMClass=iolegenda
 DESKTOP
-echo "Instalado. Procure por Legendário no menu."
+# Restos de quando o app se chamava Legendário.
+rm -f "$HOME/.local/bin/legendario" "$data/applications/legendario.desktop" "$data/icons/hicolor/512x512/apps/legendario.png"
+echo "Instalado. Procure por io.legenda no menu."

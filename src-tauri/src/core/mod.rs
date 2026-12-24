@@ -5,6 +5,7 @@ pub mod history;
 pub mod library;
 pub mod mkv;
 pub mod naming;
+pub mod rename;
 pub mod service;
 pub mod srt;
 pub mod tools;

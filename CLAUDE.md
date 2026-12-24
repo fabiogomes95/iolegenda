@@ -1,4 +1,4 @@
-# Legendário
+# io.legenda
 
 App desktop Linux que baixa e sincroniza legendas pt-BR. Interface em português. Projeto independente do Luma Control.
 
