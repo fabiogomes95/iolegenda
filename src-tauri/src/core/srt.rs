@@ -8,7 +8,7 @@ pub struct Cue { pub start: i64, pub end: i64, pub text: String }
 /// Legendas antigas em português vêm em Windows-1252, que aqui basta tratar como Latin-1.
 /// O Bloco de Notas do Windows também grava em UTF-16, que se reconhece pela marca inicial.
 pub fn decode(bytes: &[u8]) -> String {
-    let wide = |unit: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| unit([pair[0], pair[1]])).collect::<Vec<_>>());
+    let wide = |unit: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].as_chunks::<2>().0.iter().map(|pair| unit(*pair)).collect::<Vec<_>>());
     if bytes.starts_with(&[0xFF, 0xFE]) { return wide(u16::from_le_bytes); }
     if bytes.starts_with(&[0xFE, 0xFF]) { return wide(u16::from_be_bytes); }
     match std::str::from_utf8(bytes) {
