@@ -1,3 +1,4 @@
+// Falha de um vídeo e as alternativas para resolver.
 import { Download, ListVideo, LoaderCircle, RotateCw, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { backend, type Alternative, type Alternatives, type Source } from '../lib/backend';

@@ -1,3 +1,4 @@
+// Tela principal: a lista de vídeos da pasta e os detalhes do selecionado.
 import { AlertTriangle, Captions, FolderOpen, RotateCw, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Detail } from './components/Detail';

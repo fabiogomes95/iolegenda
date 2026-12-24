@@ -1,3 +1,4 @@
+// Tema claro ou escuro.
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export type Theme = 'dark' | 'light';

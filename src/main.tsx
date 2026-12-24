@@ -1,3 +1,4 @@
+// Entrada da interface.
 import '@fontsource-variable/sofia-sans-semi-condensed/index.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import { StrictMode } from 'react';

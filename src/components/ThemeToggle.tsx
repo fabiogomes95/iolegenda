@@ -1,3 +1,4 @@
+// Botão que alterna entre tema claro e escuro.
 import { Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { applyTheme, savedTheme } from '../lib/theme';

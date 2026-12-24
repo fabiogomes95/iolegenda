@@ -1,3 +1,4 @@
+// Detalhes de um vídeo: faixas, legenda atual, qualidade da sincronia e ações.
 import { Download, FileText, RefreshCw, Undo2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { Episode, Source } from '../lib/backend';

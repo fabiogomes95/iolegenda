@@ -1,3 +1,4 @@
+// Situação de um vídeo na lista: na fila, em andamento, pronto ou com falha.
 import { AlertTriangle, Check, CircleDashed, CircleSlash, Clock, Ear, LoaderCircle, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Episode, Stage } from '../lib/backend';

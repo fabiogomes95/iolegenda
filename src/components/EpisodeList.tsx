@@ -1,3 +1,4 @@
+// Tabela dos vídeos da pasta, com a marcação dos que serão processados.
 import { Fragment } from 'react';
 import type { Episode } from '../lib/backend';
 import { heading, minutes } from '../lib/format';

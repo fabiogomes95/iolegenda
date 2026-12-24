@@ -1,3 +1,4 @@
+// Textos de tempo, tamanho, porcentagem e contagem.
 import type { Episode, Quality } from './backend';
 
 export function clock(seconds: number): string {

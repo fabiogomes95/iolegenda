@@ -1,3 +1,4 @@
+// Estado da pasta aberta: vídeos, andamento de cada um e as ações sobre eles.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend, type Episode, type Job, type Outcome, type Source, type Stage, type Startup } from './backend';
 

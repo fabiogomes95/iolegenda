@@ -1,3 +1,4 @@
+// Régua de sincronia: um traço por trecho do vídeo; fora do centro é fora do tempo.
 import type { CSSProperties } from 'react';
 import type { Quality, Slice } from '../lib/backend';
 import { percent, seconds } from '../lib/format';

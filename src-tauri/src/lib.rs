@@ -1,3 +1,4 @@
+//! Ponte entre a interface e o core: os comandos que a tela pode chamar.
 pub mod core;
 
 use crate::core::error::{Error, Result};
